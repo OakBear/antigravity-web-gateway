@@ -3,9 +3,11 @@ import net from 'node:net';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { createPortDiscovery } from './port_discovery.mjs';
 import { createAppStorage } from './storage.mjs';
+import { createFilesApiHandler } from './files_api.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -28,8 +30,60 @@ const STORAGE_PATH =
   process.env.AGY_APP_STORAGE_PATH ||
   path.join(PROFILE_ROOT, 'Antigravity', 'app_storage.json');
 
+const HISTORY_PATH = path.join(path.dirname(STORAGE_PATH), 'files_history.json');
+
 const startedAt = Date.now();
+let mainJsCache = { etag: '', rawBuf: null, gzBuf: null };
+
+function patchMainJsBundle(js) {
+  let out = js;
+  let hits = 0;
+  const rules = [
+    [
+      'W=(0,F.useCallback)(async()=>{var Ca=e,Fa=e;try{if(G&&G.type==="exists"&&D){var La=HC(zC(D));if(G.data.kind==="text")Fa(await Ca(q.downloadText(G.data.contents,La)));\nelse{var Ba=Fa(await Ca(fetch(G.data.blobUrl)));if(Ba.ok){var Ea=Fa(await Ca(Ba.blob()));Fa(await Ca(q.downloadBlob(Ea,La)))}}}}finally{Ca()}},[G,D,q])',
+      'W=(0,F.useCallback)(async()=>{var Ca=e,Fa=e;try{if(G&&G.type==="exists"&&D){var La=HC(zC(D));if(G.data.kind==="text")Fa(await Ca(q.downloadText(G.data.contents,La)));\nelse{var Ba=Fa(await Ca(fetch(G.data.blobUrl)));if(Ba.ok){var Ea=Fa(await Ca(Ba.blob()));Fa(await Ca(q.downloadBlob(Ea,La)))}}}else if(D&&window.__agyGatewayCanDownload?.(D,G)){window.__agyGatewayDownloadUri?.(D)}}finally{Ca()}},[G,D,q])',
+    ],
+    [
+      'aa=(0,F.useCallback)(async()=>{var Ca=e,Fa=e;try{if(D&&Z){var La=HC(zC(D))||"document.pdf";Fa(await Ca(q.downloadBlob(new Blob([Z.slice()],\n{type:"application/octet-stream"}),La)))}}finally{Ca()}},[D,Z,q])',
+      'aa=(0,F.useCallback)(async()=>{var Ca=e,Fa=e;try{if(D&&Z){var La=HC(zC(D))||"document.pdf";Fa(await Ca(q.downloadBlob(new Blob([Z.slice()],\n{type:"application/octet-stream"}),La)))}else if(D&&window.__agyGatewayCanDownload?.(D,G)){window.__agyGatewayDownloadUri?.(D)}}finally{Ca()}},[D,G,Z,q])',
+    ],
+    [
+      '!m&&H===void 0||U||!D||na.push({iconName:"download",tooltip:"Download File",onClick:W,state:H!==void 0?"disabled":void 0,disabledReason:H});D&&na.push({iconName:"content_copy",tooltip:"Copy Path",onClick:Y});U&&na.push({iconName:"download",tooltip:"Download",ariaLabel:"Download",onClick:aa,state:H!==void 0?"disabled":void 0,disabledReason:H});',
+      'var __agyDl=Boolean(D&&H!==void 0&&window.__agyGatewayCanDownload?.(D,G));!m&&H===void 0||U||!D||na.push({iconName:"download",tooltip:"Download File",onClick:W,state:H!==void 0&&!__agyDl?"disabled":void 0,disabledReason:__agyDl?void 0:H});D&&na.push({iconName:"content_copy",tooltip:"Copy Path",onClick:Y});U&&na.push({iconName:"download",tooltip:"Download",ariaLabel:"Download",onClick:aa,state:H!==void 0&&!__agyDl?"disabled":void 0,disabledReason:__agyDl?void 0:H});',
+    ],
+    [
+      'F.createElement(XCd,{fileContents:q,customNotFoundView:d,onReveal:Y?.reveal,revealLabel:Y?.label,onResumeVm:()=>{z()},resumingVm:x})',
+      'F.createElement(XCd,{fileContents:q,fileUri:a,customNotFoundView:d,onReveal:Y?.reveal,revealLabel:Y?.label,onResumeVm:()=>{z()},resumingVm:x})',
+    ],
+    [
+      'F.createElement(XCd,{fileContents:{type:"error",error:l,vmNotRunning:m==="VmNotRunning"},onReveal:d,revealLabel:f,onResumeVm:n,\nresumingVm:k})',
+      'F.createElement(XCd,{fileContents:{type:"error",error:l,vmNotRunning:m==="VmNotRunning"},fileUri:a,onReveal:d,revealLabel:f,onResumeVm:n,\nresumingVm:k})',
+    ],
+    [
+      'var XCd=({fileContents:a,customNotFoundView:b,onReveal:c,revealLabel:d,onResumeVm:f,resumingVm:g=!1})=>{',
+      'var XCd=({fileContents:a,fileUri:eUri,customNotFoundView:b,onReveal:c,revealLabel:d,onResumeVm:f,resumingVm:g=!1})=>{',
+    ],
+    [
+      'a.type==="error"&&a.error&&F.createElement("p",{className:" text-secondary-foreground mt-4 max-w-full px-16"},\na.error)',
+      'a.type==="error"&&a.error&&F.createElement("p",{className:" text-secondary-foreground mt-4 max-w-full px-16"},\na.error),eUri&&window.__agyGatewayCanDownload?.(eUri,a)&&F.createElement("div",{className:"flex items-center gap-2 mt-4"},F.createElement($G,{variant:"primary",size:"sm",icon:F.createElement(ky,{name:"download",size:14}),onClick:()=>window.__agyGatewayDownloadUri?.(eUri)},"Download File"),F.createElement($G,{variant:"secondary",size:"sm",icon:F.createElement(ky,{name:"folder_open",size:14}),onClick:()=>window.__agyGatewayOpenInFiles?.(eUri)},"Open in File Library"))',
+    ],
+  ];
+  for (const [target, repl] of rules) {
+    if (out.includes(target)) {
+      out = out.replace(target, repl);
+      hits++;
+    }
+  }
+  return { patched: out, hits, total: rules.length };
+}
+
 const storage = createAppStorage(STORAGE_PATH);
+const handleFilesRequest = createFilesApiHandler({
+  homeDir: HOME,
+  defaultWorkspace: DEFAULT_WORKSPACE,
+  frontendDir: FRONTEND_DIR,
+  historyPath: HISTORY_PATH,
+});
 const portDiscovery = createPortDiscovery({
   pinnedPort: PINNED_BACKEND_PORT,
   logPaths: LOG_PATHS,
@@ -162,6 +216,11 @@ async function handleHealthEndpoint(res) {
 const server = http.createServer(async (req, res) => {
   const reqUrl = req.url || '/';
 
+  // 0. Workspace Files & Handout Reader (/__agy_files/*)
+  if (await handleFilesRequest(req, res)) {
+    return;
+  }
+
   // 1. Gateway status & maintenance UI
   if (reqUrl === '/__agy_gateway_ui' || reqUrl === '/__agy_gateway_ui/') {
     try {
@@ -248,11 +307,29 @@ const server = http.createServer(async (req, res) => {
   const headers = { ...req.headers };
   headers.host = `127.0.0.1:${backendPort}`;
 
+  const reqPath = reqUrl.split('?')[0];
+  const isMainJs = req.method === 'GET' && reqPath === '/main.js';
+  const clientAcceptsGzip = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+  if (isMainJs) {
+    const clientInm = String(req.headers['if-none-match'] || '');
+    if (mainJsCache.patchedEtag && clientInm === mainJsCache.patchedEtag) {
+      res.writeHead(304, {
+        'Content-Type': 'text/javascript; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'ETag': mainJsCache.patchedEtag,
+      });
+      res.end();
+      return;
+    }
+    delete headers['if-none-match'];
+    delete headers['if-modified-since'];
+  }
+
   const isAsset = /\.(js|mjs|css|png|jpg|jpeg|svg|webp|ico|woff2?|ttf|mp3|ogg|wav|wasm|map)(\?|$)/i.test(
     reqUrl
   );
   const isRpc = reqUrl.startsWith('/exa.') || req.method === 'POST';
-  if (!isAsset && !isRpc) {
+  if ((!isAsset && !isRpc) || isMainJs) {
     delete headers['accept-encoding'];
   }
 
@@ -266,6 +343,47 @@ const server = http.createServer(async (req, res) => {
     },
     (proxyRes) => {
       const contentType = String(proxyRes.headers['content-type'] || '');
+      if (isMainJs && (proxyRes.statusCode || 200) === 200) {
+        const upstreamEtag = String(proxyRes.headers.etag || '');
+        const patchedEtag = upstreamEtag ? upstreamEtag.replace(/"$/, '-agy-gw2"') : '';
+        const sendMain = (rawBuf, gzBuf) => {
+          const outHeaders = { ...proxyRes.headers };
+          if (patchedEtag) outHeaders.etag = patchedEtag;
+          delete outHeaders['content-length'];
+          if (clientAcceptsGzip && gzBuf) {
+            outHeaders['content-encoding'] = 'gzip';
+            outHeaders['content-length'] = gzBuf.length;
+            res.writeHead(200, outHeaders);
+            res.end(gzBuf);
+          } else {
+            delete outHeaders['content-encoding'];
+            outHeaders['content-length'] = rawBuf.length;
+            res.writeHead(200, outHeaders);
+            res.end(rawBuf);
+          }
+        };
+
+        if (upstreamEtag && mainJsCache.etag === upstreamEtag && mainJsCache.rawBuf) {
+          proxyRes.resume();
+          sendMain(mainJsCache.rawBuf, mainJsCache.gzBuf);
+          return;
+        }
+
+        const chunks = [];
+        proxyRes.on('data', (c) => chunks.push(c));
+        proxyRes.on('end', () => {
+          const origBuf = Buffer.concat(chunks);
+          const { patched, hits, total } = patchMainJsBundle(origBuf.toString('utf-8'));
+          const rawBuf = Buffer.from(patched, 'utf-8');
+          const gzBuf = zlib.gzipSync(rawBuf, { level: 6 });
+          if (upstreamEtag) {
+            mainJsCache = { etag: upstreamEtag, patchedEtag, rawBuf, gzBuf };
+          }
+          console.log(`[agy-web-gateway] Patched /main.js (${hits}/${total} rules, ${rawBuf.length} -> ${gzBuf.length} gz bytes)`);
+          sendMain(rawBuf, gzBuf);
+        });
+        return;
+      }
       if (!isAsset && !isRpc && contentType.includes('text/html')) {
         const chunks = [];
         proxyRes.on('data', (c) => chunks.push(c));

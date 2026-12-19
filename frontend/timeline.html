@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antigravity 会话甘特图 · Session Timeline</title>
+  <style>
+    :root {
+      --bg: #0b0e13;
+      --bg2: #12161d;
+      --bg3: #171c25;
+      --line: rgba(255, 255, 255, 0.08);
+      --fg: #e6e9ef;
+      --dim: #8b93a3;
+      --dim2: #5d6577;
+      --accent: #6aa8ff;
+      --accent-soft: rgba(106, 168, 255, 0.14);
+      --tip-bg: rgba(18, 23, 32, 0.97);
+      --tip-border: #2a3448;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #faf4e5;
+      --bg2: #fffdf7;
+      --bg3: #f3ebd7;
+      --line: #e2d7be;
+      --fg: #344044;
+      --dim: #6f7c80;
+      --dim2: #8c9699;
+      --accent: #cb4b16;
+      --accent-soft: rgba(203, 75, 22, 0.12);
+      --tip-bg: rgba(255, 253, 247, 0.98);
+      --tip-border: #d9cfb8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 13px/1.5 var(--sans);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .title-wrap h1 { margin: 0; font-size: 16.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--dim); }
+    .sub b { color: var(--fg); }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .inp {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      width: 200px;
+      outline: none;
+    }
+    .inp:focus { border-color: var(--accent); }
+
+    .btn, .tabs button {
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover, .tabs button:hover { filter: brightness(1.08); }
+    .tabs {
+      display: inline-flex;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .tabs button { border: 0; border-radius: 0; background: transparent; color: var(--dim); }
+    .tabs button.on { background: var(--accent-soft); color: var(--accent); }
+
+    .zoom {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--bg3);
+      overflow: hidden;
+    }
+    .zoom button { border: 0; background: transparent; color: var(--dim); padding: 5px 8px; cursor: pointer; font-weight: 600; }
+    .zoom button:hover { color: var(--fg); background: var(--accent-soft); }
+    .zslider { width: 95px; margin: 0 6px; cursor: ew-resize; }
+
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px 12px;
+    }
+
+    .pane {
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    /* Calendar Strip */
+    #stripPane {
+      padding: 10px 12px;
+      overflow-x: auto;
+      flex: 0 0 auto;
+    }
+    .cal-strip {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      min-width: max-content;
+    }
+    .day-col {
+      width: 66px;
+      flex: 0 0 66px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 5px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .day-col:hover { border-color: var(--accent); }
+    .day-col.sel {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .day-col-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+    }
+    .day-col-top b { font-weight: 700; }
+    .day-col-top span { font-size: 10px; color: var(--dim); }
+    .day-mini-track {
+      position: relative;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--bg3);
+      overflow: hidden;
+    }
+    .day-mini-tick {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border-radius: 2px;
+      min-width: 3px;
+    }
+    .day-col-foot {
+      font-size: 10px;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+    }
+    .gap-col {
+      width: 12px;
+      flex: 0 0 12px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 5px);
+      opacity: 0.65;
+    }
+
+    /* Day 24h Gantt */
+    #dayPane {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .dhead {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+    }
+    .dhead h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .dhead .meta { font-size: 12px; color: var(--dim); }
+    .dhead .sp { flex: 1 1 auto; }
+
+    .drows {
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 6px 14px 16px;
+    }
+    .axis24 {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      height: 22px;
+      margin-left: 390px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 4px;
+    }
+    .axis24 span {
+      position: absolute;
+      top: 3px;
+      font-size: 10px;
+      color: var(--dim);
+      font-family: var(--mono);
+      transform: translateX(-50%);
+    }
+    .axis24 span:first-child { transform: none; }
+    .axis24 span:last-child { transform: translateX(-100%); }
+
+    .srow {
+      display: flex;
+      align-items: center;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .srow:hover { background: var(--accent-soft); }
+    .srow.dim { opacity: 0.2; }
+
+    .slab {
+      width: 390px;
+      flex: 0 0 390px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 12px;
+      overflow: hidden;
+      font-size: 12.5px;
+    }
+    .swatch {
+      width: 9px;
+      height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .stime {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      flex-shrink: 0;
+      width: 96px;
+    }
+    .stitle {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .sbadge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      color: var(--dim);
+      flex-shrink: 0;
+    }
+
+    .strip {
+      position: relative;
+      flex: 1 1 auto;
+      height: 100%;
+      min-width: 300px;
+    }
+    .strip .hr {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--line);
+    }
+    .now-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ff5c5c;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .seg-connector {
+      position: absolute;
+      top: 14px;
+      height: 2px;
+      border-top: 1px dashed;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .sbar {
+      position: absolute;
+      top: 7px;
+      height: 16px;
+      border-radius: 4px;
+      min-width: 5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #0b0e13;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .sbar:hover { filter: brightness(1.15); transform: scaleY(1.12); }
+
+    /* Multi-day Zoomable Gantt */
+    #ganttPane {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      display: none;
+      position: relative;
+    }
+    #ganttPane.on { display: block; }
+    .scroll { height: 100%; overflow: auto; cursor: grab; }
+    .scroll.dragging { cursor: grabbing; }
+    .canvas { position: relative; min-width: 100%; }
+    .axis {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      height: 36px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--line);
+    }
+    .grow { display: flex; align-items: stretch; height: 24px; border-bottom: 1px solid rgba(128,128,128,0.06); }
+    .grow:hover { background: var(--accent-soft); }
+    .glabel {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      width: 260px;
+      flex: 0 0 260px;
+      background: var(--bg2);
+      border-right: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .glabel b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .gtrack { position: relative; flex: 0 0 auto; }
+    .gbar {
+      position: absolute;
+      top: 5px;
+      height: 14px;
+      border-radius: 3px;
+      min-width: 4px;
+      cursor: pointer;
+    }
+    .gbar:hover { filter: brightness(1.2); transform: scaleY(1.2); }
+    .tl {
+      position: absolute;
+      top: 9px;
+      font-size: 10.5px;
+      font-family: var(--mono);
+      color: var(--dim);
+      white-space: nowrap;
+      transform: translateX(4px);
+    }
+
+    /* Tooltip */
+    .tip {
+      position: fixed;
+      z-index: 99;
+      max-width: 420px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.1s;
+      font-size: 12.5px;
+    }
+    .tip.on { opacity: 1; }
+    .tip h4 { margin: 0 0 5px; font-size: 13.5px; line-height: 1.35; }
+    .tip p { margin: 0 0 7px; color: var(--dim); font-size: 12px; line-height: 1.45; }
+    .tip .meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; }
+    .tip .meta span { background: var(--bg3); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+
+    @media (max-width: 820px) {
+      .axis24 { margin-left: 200px; }
+      .slab { width: 200px; flex: 0 0 200px; }
+      .stime, .sbadge { display: none; }
+      .glabel { width: 160px; flex: 0 0 160px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1><span class="dot"></span> Antigravity 会话甘特图 · Session Timeline</h1>
+      <p class="sub" id="stat">加载中...</p>
+    </div>
+    <div class="controls">
+      <input class="inp" type="search" id="q" placeholder="搜索会话标题 / 内容 / ID..." />
+      <div class="tabs">
+        <button id="tabDay" class="on" type="button">单日甘特 (24h)</button>
+        <button id="tabGantt" type="button">全局缩放时间轴</button>
+      </div>
+      <div class="zoom" id="zoomBox" style="display:none;">
+        <button id="zout" type="button">−</button>
+        <input type="range" class="zslider" id="zslider" min="0" max="1000" value="550" />
+        <button id="zin" type="button">+</button>
+        <button data-z="fit" type="button">全部</button>
+        <button data-z="7d" type="button">7天</button>
+        <button data-z="1d" type="button">1天</button>
+      </div>
+      <button id="btn-refresh" class="btn" type="button">↻ 刷新</button>
+      <button id="btn-theme" class="btn" type="button">☀</button>
+      <a class="btn" href="/__agy_files/">📁 文件库</a>
+      <a class="btn" href="/?useWebSocket=true">↩ 对话</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="pane" id="stripPane">
+      <div id="calStrip" class="cal-strip"></div>
+    </section>
+
+    <section class="pane" id="dayPane">
+      <div class="dhead">
+        <h3 id="dayTitle">—</h3>
+        <span class="meta" id="dayMeta"></span>
+        <span class="sp"></span>
+        <span class="meta">同日内连续会话以不同色彩区分 · 点击任意条直接查看该会话全部成果</span>
+      </div>
+      <div class="drows" id="dayRows"></div>
+    </section>
+
+    <section class="pane" id="ganttPane">
+      <div class="scroll" id="scroll">
+        <div class="canvas" id="canvas">
+          <div class="axis" id="axis"></div>
+          <div id="grows"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tip" id="tip"></div>
+
+  <script>
+    const DAY_MS = 86400000;
+    const LABEL_W = 260;
+    // 14 high-contrast distinct colors so consecutive sessions in the same day stand out clearly
+    const PALETTE = [
+      '#5b9dff', '#5ad1a4', '#f2a65a', '#c98bff',
+      '#ff7a90', '#4fd1d9', '#c2d45a', '#ff8c66',
+      '#7fd4f5', '#f28fb1', '#95e06c', '#ffd166',
+      '#a899ff', '#ff6b6b'
+    ];
+
+    const $ = (s) => document.querySelector(s);
+    const pad2 = (n) => (n < 10 ? '0' : '') + n;
+    const dayStartOf = (ms) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+    const dayKeyOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+    const fmtHM = (ms) => { const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+    const fmtHMS = (ms) => { const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+    const fmtDateTime = (ms) => {
+      const d = new Date(ms);
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    };
+    function fmtDur(ms) {
+      const m = Math.round(ms / 60000);
+      if (m < 1) return '< 1 分钟';
+      if (m < 60) return `${m} 分钟`;
+      const h = Math.floor(m / 60), mm = m % 60;
+      return mm ? `${h} 小时 ${mm} 分` : `${h} 小时`;
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    const state = {
+      sessions: [],
+      days: [],
+      dayMap: new Map(),
+      selectedDay: '',
+      mode: 'day', // 'day' | 'gantt'
+      q: '',
+      minT: 0,
+      maxT: 0,
+      pxPerMs: 0,
+    };
+
+    function isMatch(s) {
+      if (!state.q) return true;
+      const q = state.q.toLowerCase();
+      return (
+        (s.title || '').toLowerCase().includes(q) ||
+        (s.snippet || '').toLowerCase().includes(q) ||
+        (s.id || '').toLowerCase().includes(q)
+      );
+    }
+
+    function openSessionOutputs(cid) {
+      window.open(`/__agy_files/?tab=sessions&cid=${encodeURIComponent(cid)}`, 'agy_files_tab');
+    }
+
+    function buildDayIndex() {
+      state.dayMap.clear();
+      let minT = Infinity;
+      let maxT = -Infinity;
+
+      state.sessions.forEach((s) => {
+        s.segments.forEach(([a, b]) => {
+          minT = Math.min(minT, a);
+          maxT = Math.max(maxT, b);
+          // Split segments crossing midnight into exact per-day slices
+          let cur = a;
+          while (cur <= b) {
+            const ds = dayStartOf(cur);
+            const de = ds + DAY_MS;
+            const sliceEnd = Math.min(b, de - 1);
+            const key = dayKeyOf(ds);
+            if (!state.dayMap.has(key)) {
+              state.dayMap.set(key, { key, start: ds, bySession: new Map() });
+            }
+            const dayObj = state.dayMap.get(key);
+            if (!dayObj.bySession.has(s.id)) {
+              dayObj.bySession.set(s.id, { session: s, slices: [] });
+            }
+            dayObj.bySession.get(s.id).slices.push([cur, sliceEnd]);
+            cur = de;
+          }
+        });
+      });
+
+      state.minT = Number.isFinite(minT) ? minT : Date.now() - DAY_MS;
+      state.maxT = Number.isFinite(maxT) ? maxT : Date.now();
+      state.days = [...state.dayMap.values()].sort((a, b) => a.start - b.start);
+
+      state.days.forEach((d) => {
+        const list = [...d.bySession.values()].sort((x, y) => x.slices[0][0] - y.slices[0][0]);
+        d.ordered = list;
+        d.totalActiveMs = list.reduce(
+          (acc, item) => acc + item.slices.reduce((sum, [sa, sb]) => sum + Math.max(60000, sb - sa), 0),
+          0
+        );
+        // Assign distinct consecutive colors per session within this day
+        list.forEach((item, idx) => {
+          item.dayColor = PALETTE[idx % PALETTE.length];
+        });
+      });
+
+      if (!state.selectedDay || !state.dayMap.has(state.selectedDay)) {
+        state.selectedDay = state.days.length ? state.days[state.days.length - 1].key : '';
+      }
+    }
+
+    function renderStats() {
+      const segTotal = state.sessions.reduce((n, s) => n + s.segments.length, 0);
+      const totalActive = state.sessions.reduce((n, s) => n + s.activeMs, 0);
+      $('#stat').innerHTML =
+        `<b>${state.sessions.length}</b> 个主会话 · <b>${segTotal}</b> 个活跃片段 · <b>${state.days.length}</b> 个活跃日 · 累计活跃约 <b>${fmtDur(totalActive)}</b> · ${fmtDateTime(state.minT)} → ${fmtDateTime(state.maxT)}`;
+    }
+
+    function renderCalStrip() {
+      const host = $('#calStrip');
+      host.innerHTML = '';
+      state.days.forEach((d, idx) => {
+        if (idx > 0) {
+          const gapDays = Math.round((d.start - state.days[idx - 1].start) / DAY_MS) - 1;
+          if (gapDays > 0) {
+            const g = document.createElement('div');
+            g.className = 'gap-col';
+            g.title = `中间间隔 ${gapDays} 天无会话`;
+            host.appendChild(g);
+          }
+        }
+        const dt = new Date(d.start);
+        const col = document.createElement('div');
+        col.className = 'day-col' + (d.key === state.selectedDay ? ' sel' : '');
+        const ticksHtml = d.ordered.map((item) =>
+          item.slices.map(([a, b]) => {
+            const left = ((a - d.start) / DAY_MS) * 100;
+            const width = Math.max(3, ((b - a) / DAY_MS) * 100);
+            return `<div class="day-mini-tick" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;background:${item.dayColor}"></div>`;
+          }).join('')
+        ).join('');
+
+        col.innerHTML = `
+          <div class="day-col-top">
+            <b>${dt.getMonth() + 1}/${dt.getDate()}</b>
+            <span>周${'日一二三四五六'[dt.getDay()]}</span>
+          </div>
+          <div class="day-mini-track">${ticksHtml}</div>
+          <div class="day-col-foot">
+            <span>${d.ordered.length} 场</span>
+            <span>${Math.max(1, Math.round(d.totalActiveMs / 60000))}m</span>
+          </div>
+        `;
+        col.onclick = () => {
+          state.selectedDay = d.key;
+          renderCalStrip();
+          renderDayView();
+        };
+        host.appendChild(col);
+      });
+      // Scroll selected day into view on the right
+      const selEl = host.querySelector('.day-col.sel');
+      if (selEl) selEl.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+
+    function renderDayView() {
+      const host = $('#dayRows');
+      host.innerHTML = '';
+      const d = state.dayMap.get(state.selectedDay);
+      if (!d) {
+        $('#dayTitle').textContent = '暂无会话记录';
+        $('#dayMeta').textContent = '';
+        return;
+      }
+
+      const dt = new Date(d.start);
+      $('#dayTitle').textContent = `${dt.getFullYear()} 年 ${dt.getMonth() + 1} 月 ${dt.getDate()} 日 · 周${'日一二三四五六'[dt.getDay()]}`;
+      $('#dayMeta').textContent = `${d.ordered.length} 个会话 · 当日活跃时长约 ${fmtDur(d.totalActiveMs)}`;
+
+      const axis = document.createElement('div');
+      axis.className = 'axis24';
+      for (let h = 0; h <= 24; h += 2) {
+        const sp = document.createElement('span');
+        sp.textContent = `${pad2(h)}:00`;
+        sp.style.left = `${(h / 24) * 100}%`;
+        axis.appendChild(sp);
+      }
+      host.appendChild(axis);
+
+      const isToday = dayKeyOf(Date.now()) === d.key;
+      const nowPct = ((Date.now() - d.start) / DAY_MS) * 100;
+
+      d.ordered.forEach((item) => {
+        const s = item.session;
+        const matched = isMatch(s);
+        const row = document.createElement('div');
+        row.className = 'srow' + (matched ? '' : ' dim');
+
+        const firstStart = item.slices[0][0];
+        const lastEnd = item.slices[item.slices.length - 1][1];
+        const timeRange = `${fmtHM(firstStart)}→${fmtHM(lastEnd)}`;
+
+        const slab = document.createElement('div');
+        slab.className = 'slab';
+        slab.innerHTML = `
+          <span class="swatch" style="background:${item.dayColor}"></span>
+          <span class="stime">${timeRange}</span>
+          <span class="stitle">${escapeHtml(s.title)}</span>
+          ${s.curatedCount ? `<span class="sbadge" title="精选产出文件数">📦 ${s.curatedCount}</span>` : ''}
+        `;
+
+        const strip = document.createElement('div');
+        strip.className = 'strip';
+        for (let h = 0; h <= 24; h += 2) {
+          const hr = document.createElement('div');
+          hr.className = 'hr';
+          hr.style.left = `${(h / 24) * 100}%`;
+          strip.appendChild(hr);
+        }
+        if (isToday && nowPct >= 0 && nowPct <= 100) {
+          const nl = document.createElement('div');
+          nl.className = 'now-line';
+          nl.style.left = `${nowPct}%`;
+          strip.appendChild(nl);
+        }
+
+        if (item.slices.length > 1) {
+          const cLeft = ((firstStart - d.start) / DAY_MS) * 100;
+          const cWidth = ((lastEnd - firstStart) / DAY_MS) * 100;
+          const conn = document.createElement('div');
+          conn.className = 'seg-connector';
+          conn.style.left = `${cLeft}%`;
+          conn.style.width = `${cWidth}%`;
+          conn.style.borderColor = item.dayColor;
+          strip.appendChild(conn);
+        }
+
+        item.slices.forEach(([a, b]) => {
+          const left = ((a - d.start) / DAY_MS) * 100;
+          const width = Math.max(0.55, ((b - a) / DAY_MS) * 100);
+          const bar = document.createElement('div');
+          bar.className = 'sbar';
+          bar.style.left = `${left}%`;
+          bar.style.width = `${width}%`;
+          bar.style.background = item.dayColor;
+          if (width > 5) {
+            bar.textContent = `${fmtHM(a)}–${fmtHM(b)}`;
+          }
+          strip.appendChild(bar);
+        });
+
+        row.appendChild(slab);
+        row.appendChild(strip);
+        row.onmouseenter = (ev) => showTip(ev, s, item.dayColor);
+        row.onmousemove = moveTip;
+        row.onmouseleave = hideTip;
+        row.onclick = () => openSessionOutputs(s.id);
+        host.appendChild(row);
+      });
+    }
+
+    // ---------- Global Zoomable Gantt ----------
+    function renderGantt() {
+      const pane = $('#ganttPane');
+      if (!pane.classList.contains('on')) return;
+      const sc = $('#scroll');
+      const avail = Math.max(600, sc.clientWidth - LABEL_W);
+      const span = Math.max(3600000, state.maxT - state.minT);
+      if (!state.pxPerMs) state.pxPerMs = avail / span;
+      const trackW = Math.max(avail, Math.round(span * state.pxPerMs));
+      $('#canvas').style.width = `${LABEL_W + trackW}px`;
+
+      // Axis ticks
+      const ax = $('#axis');
+      ax.style.marginLeft = `${LABEL_W}px`;
+      ax.style.width = `${trackW}px`;
+      ax.innerHTML = '';
+      const pxPerHour = state.pxPerMs * 3600000;
+      const stepHours = pxPerHour >= 40 ? 2 : pxPerHour >= 15 ? 6 : pxPerHour >= 4 ? 24 : 48;
+      const firstTick = Math.ceil(state.minT / (stepHours * 3600000)) * (stepHours * 3600000);
+      for (let t = firstTick; t <= state.maxT; t += stepHours * 3600000) {
+        const x = (t - state.minT) * state.pxPerMs;
+        const lbl = document.createElement('div');
+        lbl.className = 'tl';
+        lbl.style.left = `${x}px`;
+        const dt = new Date(t);
+        lbl.textContent = stepHours >= 24 ? `${dt.getMonth() + 1}/${dt.getDate()}` : `${dt.getMonth() + 1}/${dt.getDate()} ${pad2(dt.getHours())}:00`;
+        ax.appendChild(lbl);
+      }
+
+      const host = $('#grows');
+      host.innerHTML = '';
+      state.sessions.forEach((s, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const row = document.createElement('div');
+        row.className = 'grow';
+        if (!isMatch(s)) row.style.opacity = '0.2';
+
+        const lab = document.createElement('div');
+        lab.className = 'glabel';
+        lab.innerHTML = `<span class="swatch" style="background:${color};height:12px;"></span><b>${escapeHtml(s.title)}</b>`;
+        lab.onclick = () => openSessionOutputs(s.id);
+
+        const track = document.createElement('div');
+        track.className = 'gtrack';
+        track.style.width = `${trackW}px`;
+
+        s.segments.forEach(([a, b]) => {
+          const bar = document.createElement('div');
+          bar.className = 'gbar';
+          bar.style.left = `${(a - state.minT) * state.pxPerMs}px`;
+          bar.style.width = `${Math.max(4, (b - a) * state.pxPerMs)}px`;
+          bar.style.background = color;
+          bar.onmouseenter = (ev) => showTip(ev, s, color);
+          bar.onmousemove = moveTip;
+          bar.onmouseleave = hideTip;
+          bar.onclick = () => openSessionOutputs(s.id);
+          track.appendChild(bar);
+        });
+
+        row.appendChild(lab);
+        row.appendChild(track);
+        host.appendChild(row);
+      });
+    }
+
+    function setZoomPreset(preset) {
+      const sc = $('#scroll');
+      const avail = Math.max(600, sc.clientWidth - LABEL_W);
+      const span = Math.max(3600000, state.maxT - state.minT);
+      if (preset === 'fit') state.pxPerMs = avail / span;
+      else if (preset === '7d') state.pxPerMs = avail / (7 * DAY_MS);
+      else if (preset === '1d') state.pxPerMs = avail / DAY_MS;
+      renderGantt();
+    }
+
+    // ---------- Tooltip ----------
+    const tip = $('#tip');
+    function showTip(ev, s, color) {
+      tip.innerHTML = `
+        <h4 style="border-left:4px solid ${color};padding-left:8px;">${escapeHtml(s.title)}</h4>
+        <p>${escapeHtml((s.snippet || '').slice(0, 120))}</p>
+        <div class="meta">
+          <span>开始: ${fmtHMS(s.start)} (${dayKeyOf(s.start)})</span>
+          <span>结束: ${fmtHMS(s.end)} (${dayKeyOf(s.end)})</span>
+          <span>活跃: ${fmtDur(s.activeMs)}</span>
+          <span>提问: ${s.userTurns} 轮 / ${s.steps} 步</span>
+          ${s.subagentCount ? `<span>子代理: ${s.subagentCount}</span>` : ''}
+          <span>精选成果: ${s.curatedCount}</span>
+        </div>
+      `;
+      tip.classList.add('on');
+      moveTip(ev);
+    }
+    function moveTip(ev) {
+      const x = Math.min(window.innerWidth - 430, ev.clientX + 14);
+      const y = Math.min(window.innerHeight - 170, ev.clientY + 14);
+      tip.style.left = `${Math.max(8, x)}px`;
+      tip.style.top = `${Math.max(8, y)}px`;
+    }
+    function hideTip() { tip.classList.remove('on'); }
+
+    // ---------- Events & Init ----------
+    $('#tabDay').onclick = () => {
+      state.mode = 'day';
+      $('#tabDay').classList.add('on');
+      $('#tabGantt').classList.remove('on');
+      $('#stripPane').style.display = '';
+      $('#dayPane').style.display = '';
+      $('#ganttPane').classList.remove('on');
+      $('#zoomBox').style.display = 'none';
+    };
+    $('#tabGantt').onclick = () => {
+      state.mode = 'gantt';
+      $('#tabGantt').classList.add('on');
+      $('#tabDay').classList.remove('on');
+      $('#stripPane').style.display = 'none';
+      $('#dayPane').style.display = 'none';
+      $('#ganttPane').classList.add('on');
+      $('#zoomBox').style.display = '';
+      renderGantt();
+    };
+    $('#q').addEventListener('input', (e) => {
+      state.q = e.target.value.trim();
+      renderDayView();
+      renderGantt();
+    });
+
+    document.querySelectorAll('[data-z]').forEach((b) => {
+      b.onclick = () => setZoomPreset(b.dataset.z);
+    });
+    $('#zin').onclick = () => { state.pxPerMs *= 1.5; renderGantt(); };
+    $('#zout').onclick = () => { state.pxPerMs /= 1.5; renderGantt(); };
+    $('#zslider').oninput = (e) => {
+      const sc = $('#scroll');
+      const avail = Math.max(600, sc.clientWidth - LABEL_W);
+      const span = Math.max(3600000, state.maxT - state.minT);
+      const minP = avail / span;
+      const maxP = avail / (4 * 3600000);
+      const t = Number(e.target.value) / 1000;
+      state.pxPerMs = minP * Math.pow(maxP / minP, t);
+      renderGantt();
+    };
+
+    $('#btn-theme').onclick = () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      $('#btn-theme').textContent = next === 'dark' ? '☀' : '🌙';
+    };
+
+    async function loadAll() {
+      const res = await fetch('/__agy_timeline/api/data', { cache: 'no-store' });
+      const data = await res.json();
+      state.sessions = data.sessions || [];
+      buildDayIndex();
+      renderStats();
+      renderCalStrip();
+      renderDayView();
+      renderGantt();
+    }
+
+    $('#btn-refresh').onclick = loadAll;
+    loadAll();
+  </script>
+</body>
+</html>

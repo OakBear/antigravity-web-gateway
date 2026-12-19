@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antigravity Workspace Files (/__agy_files/)</title>
+  <link rel="stylesheet" href="/__agy_files/vendor/katex.min.css" />
+  <style>
+    :root {
+      --bg: #faf4e5;
+      --bg-elev: #fffdf7;
+      --bg-muted: #f3ebd7;
+      --bg-hover: #efe4cb;
+      --border: #e5dcc5;
+      --fg: #344044;
+      --muted: #6f7c80;
+      --accent: #cb4b16;
+      --accent-soft: rgba(203, 75, 22, 0.11);
+      --blue: #268bd2;
+      --green: #2e7d32;
+      --code-bg: #f4eedc;
+      --shadow: 0 8px 24px rgba(52, 64, 68, 0.09);
+      --sidebar-w: 300px;
+      --header-h: 50px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #171a1d;
+      --bg-elev: #1f2428;
+      --bg-muted: #262c31;
+      --bg-hover: #2d343a;
+      --border: #333b42;
+      --fg: #e2e7eb;
+      --muted: #93a0aa;
+      --accent: #e06c38;
+      --accent-soft: rgba(224, 108, 56, 0.15);
+      --blue: #58a6ff;
+      --green: #4caf50;
+      --code-bg: #14171a;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--fg);
+      overflow: hidden;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+
+    /* Topbar */
+    .topbar {
+      height: var(--header-h);
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      position: relative;
+      z-index: 30;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .icon-btn:hover { background: var(--bg-hover); }
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12.5px;
+      color: var(--muted);
+      overflow: hidden;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .crumb {
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+    .crumb:hover { background: var(--bg-hover); color: var(--fg); }
+    .crumb.current { color: var(--fg); font-weight: 600; }
+
+    .search-wrap {
+      position: relative;
+      width: 260px;
+      max-width: 32vw;
+      flex-shrink: 0;
+    }
+    .search-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 28px 0 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); background: var(--bg-elev); }
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12.5px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-kbd {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: 38px;
+      right: 0;
+      width: 460px;
+      max-width: 92vw;
+      max-height: 70vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      display: none;
+      z-index: 60;
+    }
+    .search-dropdown.open { display: block; }
+    .search-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 8px 4px;
+      letter-spacing: 0.04em;
+    }
+    .search-item {
+      padding: 7px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .search-item:hover { background: var(--bg-hover); }
+    .search-item-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .search-item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .search-snippet {
+      font-size: 12px;
+      opacity: 0.88;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    mark {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Main Shell */
+    .shell {
+      display: flex;
+      height: calc(100vh - var(--header-h));
+      position: relative;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 230px;
+      max-width: 480px;
+    }
+    .shell.sidebar-collapsed .sidebar,
+    .shell.sidebar-collapsed .resizer { display: none; }
+    .resizer { width: 4px; cursor: col-resize; flex-shrink: 0; }
+    .resizer:hover { background: var(--accent-soft); }
+
+    .sidebar-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 8px 6px 0;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-muted);
+    }
+    .stab {
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 7px 7px 0 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .stab.active {
+      background: var(--bg-elev);
+      color: var(--fg);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+    .count-pill {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .sidebar-controls {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .root-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .root-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .root-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-input {
+      width: 100%;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      outline: none;
+    }
+    .mini-input:focus { border-color: var(--accent); }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      gap: 6px;
+    }
+    .filter-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    /* Tree Rows */
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tree-row:hover { background: var(--bg-hover); }
+    .tree-row.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .tree-caret {
+      width: 14px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .tree-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ext-badge {
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .ext-md, .ext-markdown { color: var(--accent); background: var(--accent-soft); }
+    .ext-pdf { color: #c62828; background: rgba(198, 40, 40, 0.12); }
+    .ext-py, .ext-mjs, .ext-js, .ext-sh { color: var(--blue); background: rgba(38, 139, 210, 0.12); }
+    .ext-json, .ext-yaml, .ext-yml { color: var(--green); background: rgba(46, 125, 50, 0.12); }
+
+    .tree-copy {
+      opacity: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .tree-row:hover .tree-copy { opacity: 1; }
+    .tree-copy:hover { background: var(--bg-elev); color: var(--fg); }
+
+    /* Vertical History Cards */
+    .vstack-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(203, 75, 22, 0.25);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--accent);
+      user-select: none;
+    }
+    .h-card {
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .h-card:hover { background: var(--bg-hover); }
+    .h-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .h-card-top { display: flex; align-items: flex-start; gap: 6px; }
+    .h-title {
+      flex: 1;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .h-meta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .origin-pill {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 10px;
+    }
+    .mini-act {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      opacity: 0.65;
+    }
+    .mini-act:hover { opacity: 1; background: var(--bg-elev); }
+    .mini-act.pinned { opacity: 1; color: var(--accent); }
+
+    /* Reader Area */
+    .main { flex: 1; min-width: 0; display: flex; position: relative; overflow: hidden; }
+    .reader-scroll { flex: 1; overflow-y: auto; padding: 24px 28px 72px; scroll-behavior: smooth; }
+    .doc-container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 34px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+    .toc-pane {
+      width: 230px;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+      background: var(--bg-elev);
+      padding: 16px 14px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .toc-link {
+      display: block;
+      padding: 4px 6px;
+      border-radius: 5px;
+      color: var(--muted);
+      text-decoration: none;
+      line-height: 1.35;
+      margin-bottom: 2px;
+    }
+    .toc-link:hover { background: var(--bg-hover); color: var(--fg); }
+    .toc-link.lvl-3 { padding-left: 16px; font-size: 11.5px; }
+
+    /* Markdown Typography */
+    .md-body { font-size: 15px; line-height: 1.75; word-break: break-word; }
+    .md-body h1 { font-size: 1.65em; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); line-height: 1.3; }
+    .md-body h2 { font-size: 1.3em; margin: 26px 0 10px; line-height: 1.35; }
+    .md-body h3 { font-size: 1.1em; margin: 20px 0 8px; }
+    .md-body p { margin: 0 0 13px; }
+    .md-body ul, .md-body ol { margin: 0 0 14px; padding-left: 22px; }
+    .md-body li { margin-bottom: 5px; }
+    .md-body a { color: var(--accent); text-decoration: none; border-bottom: 1px dashed rgba(203, 75, 22, 0.45); }
+    .md-body a:hover { border-bottom-style: solid; }
+    .md-body blockquote {
+      margin: 14px 0;
+      padding: 10px 14px;
+      border-left: 4px solid var(--accent);
+      background: var(--bg-muted);
+      border-radius: 0 8px 8px 0;
+    }
+    .md-body blockquote p:last-child { margin-bottom: 0; }
+    .md-body hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .md-body code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .md-body pre {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 14px 0;
+    }
+    .md-body pre code { background: transparent; padding: 0; font-size: inherit; }
+    .code-copy-btn {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      cursor: pointer;
+    }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+    .md-body th, .md-body td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    .md-body th { background: var(--bg-muted); font-weight: 700; }
+    .md-body details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--bg); margin: 10px 0; }
+    .md-body summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .md-body img { max-width: 100%; border-radius: 8px; }
+    .mermaid { margin: 16px 0; text-align: center; overflow-x: auto; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+
+    /* Raw / Code */
+    .raw-wrap {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .raw-line { display: flex; padding: 0 12px; }
+    .raw-line:hover { background: var(--bg-hover); }
+    .raw-ln {
+      width: 48px;
+      flex-shrink: 0;
+      color: var(--muted);
+      user-select: none;
+      text-align: right;
+      padding-right: 14px;
+    }
+    .raw-txt { white-space: pre; }
+
+    /* PDF & Image */
+    .pdf-card {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .pdf-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pdf-frame {
+      width: 100%;
+      height: 78vh;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+
+    /* Vertical Stack Mode */
+    .vstack-banner {
+      max-width: 860px;
+      margin: 0 auto 14px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(203, 75, 22, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .vstack-item {
+      max-width: 860px;
+      margin: 0 auto 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .vstack-item-head {
+      position: sticky;
+      top: -24px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .vstack-item-body { padding: 22px 28px; }
+    .vstack-item.collapsed .vstack-item-body { display: none; }
+
+    .empty-state {
+      max-width: 680px;
+      margin: 24px auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px 28px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--fg);
+      color: var(--bg-elev);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) { .toc-pane { display: none; } }
+    @media (max-width: 820px) {
+      .brand span { display: none; }
+      .search-wrap { width: 165px; }
+      .sidebar { position: absolute; left: 0; top: 0; bottom: 0; z-index: 40; box-shadow: var(--shadow); }
+      .doc-container { padding: 18px 16px; }
+      .reader-scroll { padding: 14px 12px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button id="btn-sidebar" class="icon-btn" title="折叠/展开侧栏">☰</button>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span>AGY Files</span>
+    </div>
+    <div id="breadcrumbs" class="breadcrumbs"></div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="search-input" class="search-input" type="text" placeholder="搜索文件名或正文..." autocomplete="off" />
+      <span class="search-kbd">/</span>
+      <div id="search-dropdown" class="search-dropdown"></div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-raw" class="icon-btn" title="切换预览 / 源码">源码</button>
+      <button id="btn-vstack" class="icon-btn" title="将勾选的已读文件纵向串联阅读">纵向串读</button>
+      <button id="btn-copy-path" class="icon-btn" title="复制当前路径">📋 路径</button>
+      <a id="btn-download" class="icon-btn" href="#" style="display:none;" title="下载当前文件">⬇</a>
+      <button id="btn-theme" class="icon-btn" title="切换亮色/暗色">☀</button>
+      <a class="icon-btn" href="/__agy_timeline/" target="agy_timeline_tab" title="打开 Antigravity 会话甘特时间轴">📊 时间轴</a>
+      <button id="btn-back-chat" class="icon-btn primary" title="回到 Antigravity 对话">↩ 对话</button>
+    </div>
+  </header>
+
+  <div id="shell" class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-tabs">
+        <button id="tab-tree" class="stab active" type="button">📁 目录</button>
+        <button id="tab-sessions" class="stab" type="button">
+          💬 成果 <span id="session-out-count" class="count-pill">0</span>
+        </button>
+        <button id="tab-history" class="stab" type="button">
+          📚 已读 <span id="history-count" class="count-pill">0</span>
+        </button>
+      </div>
+
+      <div id="controls-tree" class="sidebar-controls">
+        <div id="root-pills" class="root-pills"></div>
+        <div style="display:flex; gap:5px;">
+          <input id="tree-filter" class="mini-input" type="text" placeholder="过滤当前已展开目录..." />
+          <button id="btn-refresh-tree" class="icon-btn" style="height:28px; padding:0 8px;" title="刷新目录">↻</button>
+        </div>
+        <div class="filter-row">
+          <label><input id="chk-hide-work" type="checkbox" checked /> 隐藏 _work / 点文件</label>
+        </div>
+      </div>
+
+      <div id="controls-sessions" class="sidebar-controls" style="display:none;">
+        <select id="session-select" class="mini-input" style="cursor:pointer;"></select>
+        <div id="session-vstack-pill" class="vstack-switch" role="button" tabindex="0">
+          <span>⇅ 纵向串读本会话成果</span>
+          <span style="font-size:11px;">一键铺开</span>
+        </div>
+        <div class="filter-row">
+          <label><input id="chk-curated-only" type="checkbox" /> 仅看精选成果</label>
+          <button id="btn-refresh-sessions" class="mini-act" title="刷新会话列表">↻ 刷新</button>
+        </div>
+        <div id="session-folders" class="root-pills"></div>
+      </div>
+
+      <div id="controls-history" class="sidebar-controls" style="display:none;">
+        <div id="vstack-pill" class="vstack-switch" role="button" tabindex="0">
+          <span>⇅ 纵向串读展开模式</span>
+          <span id="vstack-state">OFF</span>
+        </div>
+        <div class="filter-row">
+          <span>勾选文件参与纵向串读</span>
+          <button id="btn-clear-hist" class="mini-act" title="清空未置顶记录">清空</button>
+        </div>
+      </div>
+
+      <div id="sidebar-body" class="sidebar-body"></div>
+    </aside>
+
+    <div id="resizer" class="resizer" title="拖拽调整宽度"></div>
+
+    <main class="main">
+      <div id="reader-scroll" class="reader-scroll"></div>
+      <aside id="toc-pane" class="toc-pane" style="display:none;">
+        <div class="toc-title">本页大纲 (TOC)</div>
+        <div id="toc-list"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/__agy_files/vendor/marked.min.js"></script>
+  <script src="/__agy_files/vendor/katex.min.js"></script>
+  <script src="/__agy_files/vendor/auto-render.min.js"></script>
+  <script src="/__agy_files/vendor/mermaid.min.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      homeDir: '',
+      currentRoot: '',
+      roots: [],
+      activeTab: 'tree',
+      currentFile: null, // { path, name, ext, kind, title, content, size }
+      rawMode: false,
+      verticalStackMode: false,
+      hideWork: true,
+      treeFilter: '',
+      expandedDirs: new Set(),
+      dirCache: new Map(), // dirPath -> entries[]
+      history: [],
+      collapsedInStack: new Set(),
+      fileContentCache: new Map(),
+      sessions: [],
+      activeSessionId: '',
+      activeSessionDetail: null,
+      curatedOnly: false,
+      vstackSource: 'history', // 'history' | 'session'
+    };
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtSize(bytes) {
+      if (!bytes && bytes !== 0) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function fmtTimeAgo(ms) {
+      if (!ms) return '';
+      const diff = Math.max(0, Date.now() - ms);
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return '刚刚';
+      if (mins < 60) return mins + ' 分钟前';
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + ' 小时前';
+      const d = new Date(ms);
+      return `${d.getMonth() + 1}-${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function dirname(p) {
+      const idx = p.lastIndexOf('/');
+      return idx <= 0 ? '/' : p.slice(0, idx);
+    }
+
+    function resolveRelativePath(baseFile, href) {
+      if (!href || /^[a-z]+:/i.test(href) || href.startsWith('#')) {
+        if (href && href.startsWith('file://')) {
+          let raw = decodeURIComponent(href.slice(7));
+          const hashIdx = raw.indexOf('#');
+          if (hashIdx >= 0) raw = raw.slice(0, hashIdx);
+          return raw;
+        }
+        return null;
+      }
+      const cleanHref = href.split('#')[0].split('?')[0];
+      if (!cleanHref) return null;
+      const parts = dirname(baseFile).split('/');
+      for (const seg of cleanHref.split('/')) {
+        if (!seg || seg === '.') continue;
+        if (seg === '..') parts.pop();
+        else parts.push(seg);
+      }
+      const joined = parts.join('/');
+      return joined.startsWith('/') ? joined : '/' + joined;
+    }
+
+    async function apiJson(url, opts) {
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // ---------- Markdown + KaTeX + Mermaid ----------
+    function renderMarkdownHtml(mdText, baseFilePath) {
+      const mathBlocks = [];
+      let text = String(mdText || '');
+
+      // Protect fenced code blocks from math extraction
+      const codeFences = [];
+      text = text.replace(/```[\s\S]*?```/g, (m) => {
+        codeFences.push(m);
+        return `@@CODEFENCE_${codeFences.length - 1}@@`;
+      });
+
+      // Protect inline code spans
+      const codeSpans = [];
+      text = text.replace(/`[^`\n]+`/g, (m) => {
+        codeSpans.push(m);
+        return `@@CODESPAN_${codeSpans.length - 1}@@`;
+      });
+
+      // Protect display math $$...$$ and \[...\]
+      text = text.replace(/\$\$([\s\S]+?)\$\$/g, (m) => {
+        mathBlocks.push(m);
+        return `@@MATH_${mathBlocks.length - 1}@@`;
+      });
+      text = text.replace(/\\\[([\s\S]+?)\\\]/g, (m) => {
+        mathBlocks.push(m);
+        return `@@MATH_${mathBlocks.length - 1}@@`;
+      });
+
+      // Protect inline math $...$ and \(...\)
+      text = text.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (m) => {
+        mathBlocks.push(m);
+        return `@@MATH_${mathBlocks.length - 1}@@`;
+      });
+      text = text.replace(/\\\((.+?)\\\)/g, (m) => {
+        mathBlocks.push(m);
+        return `@@MATH_${mathBlocks.length - 1}@@`;
+      });
+
+      // Restore code before marked parses
+      text = text.replace(/@@CODESPAN_(\d+)@@/g, (_, idx) => codeSpans[Number(idx)]);
+      text = text.replace(/@@CODEFENCE_(\d+)@@/g, (_, idx) => codeFences[Number(idx)]);
+
+      let html = '';
+      if (window.marked && typeof window.marked.parse === 'function') {
+        html = window.marked.parse(text, { gfm: true, breaks: false });
+      } else {
+        html = `<pre>${escapeHtml(mdText)}</pre>`;
+      }
+
+      // Restore math tokens safely (escaped for HTML text nodes so auto-render handles them)
+      html = html.replace(/@@MATH_(\d+)@@/g, (_, idx) => escapeHtml(mathBlocks[Number(idx)]));
+
+      // Post-process DOM fragment for TOC, relative links, mermaid & copy buttons
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+
+      const toc = [];
+      tmp.querySelectorAll('h1, h2, h3, h4').forEach((h, i) => {
+        const txt = h.textContent.trim();
+        const slug = 'sec-' + i + '-' + txt.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '-').slice(0, 30);
+        h.id = slug;
+        if (h.tagName === 'H2' || h.tagName === 'H3') {
+          toc.push({ lvl: Number(h.tagName[1]), text: txt, slug });
+        }
+      });
+
+      tmp.querySelectorAll('a[href]').forEach((a) => {
+        const href = a.getAttribute('href');
+        if (href && href.startsWith('#')) return;
+        const target = resolveRelativePath(baseFilePath, href);
+        if (target) {
+          a.setAttribute('data-jump', target);
+          a.setAttribute('href', `/__agy_files/?open=${encodeURIComponent(target)}`);
+        } else {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener');
+        }
+      });
+
+      tmp.querySelectorAll('img[src]').forEach((img) => {
+        const src = img.getAttribute('src');
+        const target = resolveRelativePath(baseFilePath, src);
+        if (target) {
+          img.setAttribute('src', `/__agy_files/raw?path=${encodeURIComponent(target)}`);
+        }
+      });
+
+      tmp.querySelectorAll('pre > code.language-mermaid').forEach((codeEl) => {
+        const pre = codeEl.parentElement;
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.textContent = codeEl.textContent;
+        pre.replaceWith(div);
+      });
+
+      tmp.querySelectorAll('pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.className = 'code-copy-btn';
+        btn.type = 'button';
+        btn.textContent = '复制';
+        pre.prepend(btn);
+      });
+
+      return { html: tmp.innerHTML, toc };
+    }
+
+    function enhanceRenderedContainer(el) {
+      if (window.renderMathInElement) {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '\\(', right: '\\)', display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch {}
+      }
+      if (window.mermaid && el.querySelector('.mermaid')) {
+        try {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          window.mermaid.initialize({ startOnLoad: false, theme: isDark ? 'dark' : 'default' });
+          window.mermaid.run({ nodes: el.querySelectorAll('.mermaid') });
+        } catch {}
+      }
+    }
+
+    // ---------- Tree Loading ----------
+    async function loadDir(dirPath, force = false) {
+      if (!force && state.dirCache.has(dirPath)) return state.dirCache.get(dirPath);
+      const q = new URLSearchParams({
+        dir: dirPath,
+        showHidden: state.hideWork ? '0' : '1',
+      });
+      const data = await apiJson(`/__agy_files/api/tree?${q.toString()}`);
+      state.dirCache.set(data.dir, data.entries);
+      return data.entries;
+    }
+
+    async function expandAncestorsFor(targetPath) {
+      if (!targetPath || !state.currentRoot) return;
+      const root = state.currentRoot;
+      if (!targetPath.startsWith(root + '/')) return;
+      const rel = targetPath.slice(root.length + 1);
+      const parts = rel.split('/');
+      parts.pop(); // file itself
+      let acc = root;
+      await loadDir(acc);
+      state.expandedDirs.add(acc);
+      for (const seg of parts) {
+        acc = `${acc}/${seg}`;
+        state.expandedDirs.add(acc);
+        try { await loadDir(acc); } catch {}
+      }
+    }
+
+    function renderTreeBranch(dirPath, depth = 0) {
+      const entries = state.dirCache.get(dirPath);
+      if (!entries) {
+        return `<div style="padding:4px 0 4px ${14 + depth * 14}px; font-size:12px; color:var(--muted);">加载中...</div>`;
+      }
+      const q = state.treeFilter.trim().toLowerCase();
+      let html = '';
+      for (const entry of entries) {
+        if (entry.type === 'dir') {
+          const isOpen = state.expandedDirs.has(entry.path);
+          const childHtml = isOpen ? renderTreeBranch(entry.path, depth + 1) : '';
+          if (q && !entry.name.toLowerCase().includes(q) && !childHtml) continue;
+          html += `
+            <div class="tree-row" style="padding-left:${8 + depth * 14}px" data-dir="${escapeHtml(entry.path)}">
+              <span class="tree-caret">${isOpen ? '▾' : '▸'}</span>
+              <span>📂</span>
+              <span class="tree-name">${escapeHtml(entry.name)}</span>
+              <button class="tree-copy" data-copy="${escapeHtml(entry.path)}" title="复制路径">📋</button>
+            </div>
+          `;
+          if (isOpen) html += childHtml;
+        } else {
+          if (q && !entry.name.toLowerCase().includes(q)) continue;
+          const active = !state.verticalStackMode && state.currentFile?.path === entry.path ? 'active' : '';
+          html += `
+            <div class="tree-row ${active}" style="padding-left:${8 + depth * 14}px" data-file="${escapeHtml(entry.path)}">
+              <span class="tree-caret"></span>
+              <span class="tree-name">${escapeHtml(entry.name)}</span>
+              <span class="ext-badge ext-${escapeHtml(entry.ext)}">${escapeHtml(entry.ext.toUpperCase())}</span>
+              <a class="tree-copy" data-dl="1" href="/__agy_files/raw?path=${encodeURIComponent(entry.path)}&download=1" download="${escapeHtml(entry.name)}" title="直接下载 (${escapeHtml(fmtSize(entry.size))})" style="text-decoration:none;">⬇</a>
+              <button class="tree-copy" data-copy="${escapeHtml(entry.path)}" title="复制路径">📋</button>
+            </div>
+          `;
+        }
+      }
+      return html;
+    }
+
+    // ---------- History ----------
+    async function loadHistory() {
+      const data = await apiJson('/__agy_files/api/history');
+      state.history = data.items || [];
+      $('history-count').textContent = state.history.length;
+    }
+
+    async function postHistory(payload) {
+      const data = await apiJson('/__agy_files/api/history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      state.history = data.items || [];
+      $('history-count').textContent = state.history.length;
+    }
+
+    function renderHistoryList() {
+      const sorted = [...state.history].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+      if (!sorted.length) {
+        return `<div style="padding:18px; text-align:center; color:var(--muted); font-size:12.5px;">暂无已读记录，从左侧目录或对话跳转打开文件后会同步记录在此。</div>`;
+      }
+      return sorted.map((item) => {
+        const isActive = !state.verticalStackMode && state.currentFile?.path === item.path;
+        const folder = dirname(item.path).replace(state.homeDir, '~');
+        const ext = (item.ext || 'txt').toLowerCase();
+        return `
+          <div class="h-card ${isActive ? 'active' : ''}" data-hopen="${escapeHtml(item.path)}">
+            <div class="h-card-top">
+              <input type="checkbox" class="h-chk" data-hchk="${escapeHtml(item.path)}" ${item.checked !== false ? 'checked' : ''} title="加入纵向串读" />
+              <div class="h-title">${escapeHtml(item.title || item.path.split('/').pop())}</div>
+              <div style="display:flex; gap:2px; flex-shrink:0;">
+                <a class="mini-act" data-dl="1" href="/__agy_files/raw?path=${encodeURIComponent(item.path)}&download=1" download="${escapeHtml(item.path.split('/').pop() || '')}" title="直接下载" style="text-decoration:none;">⬇</a>
+                <button class="mini-act ${item.pinned ? 'pinned' : ''}" data-hpin="${escapeHtml(item.path)}" title="置顶">📌</button>
+                <button class="mini-act" data-hdel="${escapeHtml(item.path)}" title="移除">✕</button>
+              </div>
+            </div>
+            <div class="h-meta">
+              <span class="ext-badge ext-${escapeHtml(ext)}">${escapeHtml(ext.toUpperCase())}</span>
+              <span class="origin-pill">${escapeHtml(item.origin || '目录打开')}</span>
+              <span>${escapeHtml(fmtTimeAgo(item.lastReadAt))}</span>
+            </div>
+            <div class="h-meta" style="font-family:var(--mono); font-size:10.5px;">${escapeHtml(folder)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- Conversation Outputs (Sessions) ----------
+    async function loadSessions(preferredCid) {
+      const data = await apiJson('/__agy_files/api/sessions');
+      state.sessions = data.sessions || [];
+      if (preferredCid && state.sessions.some((s) => s.id === preferredCid)) {
+        state.activeSessionId = preferredCid;
+      } else if (!state.activeSessionId && state.sessions.length > 0) {
+        state.activeSessionId = state.sessions[0].id;
+      }
+      if (state.activeSessionId) {
+        await loadSessionDetail(state.activeSessionId);
+      }
+    }
+
+    async function loadSessionDetail(cid) {
+      if (!cid) {
+        state.activeSessionDetail = null;
+        return;
+      }
+      state.activeSessionId = cid;
+      state.activeSessionDetail = await apiJson(`/__agy_files/api/session?id=${encodeURIComponent(cid)}`);
+      $('session-out-count').textContent = (state.activeSessionDetail.outputs || []).length;
+    }
+
+    function getFilteredSessionOutputs() {
+      const outputs = state.activeSessionDetail?.outputs || [];
+      return state.curatedOnly ? outputs.filter((o) => o.curated) : outputs;
+    }
+
+    function renderSessionSelect() {
+      const sel = $('session-select');
+      if (!state.sessions.length) {
+        sel.innerHTML = `<option value="">未发现历史会话</option>`;
+        return;
+      }
+      sel.innerHTML = state.sessions.map((s) => {
+        const label = `${s.title.slice(0, 34)}${s.title.length > 34 ? '…' : ''} (${fmtTimeAgo(s.updatedAt)})`;
+        return `<option value="${escapeHtml(s.id)}" ${s.id === state.activeSessionId ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      }).join('');
+
+      const folders = state.activeSessionDetail?.folders || [];
+      $('session-folders').innerHTML = folders.slice(0, 3).map((fp) => `
+        <button class="root-pill" data-open-folder="${escapeHtml(fp)}" title="${escapeHtml(fp)}">📂 ${escapeHtml(fp.split('/').pop())}</button>
+      `).join('');
+    }
+
+    function renderSessionOutputsList() {
+      const list = getFilteredSessionOutputs();
+      if (!state.activeSessionId) {
+        return `<div style="padding:18px; text-align:center; color:var(--muted); font-size:12.5px;">未选择会话。</div>`;
+      }
+      if (!list.length) {
+        return `<div style="padding:18px; text-align:center; color:var(--muted); font-size:12.5px;">该会话暂未记录可展示的本地成果文件。</div>`;
+      }
+      return list.map((item) => {
+        const isActive = !state.verticalStackMode && state.currentFile?.path === item.path;
+        const folder = dirname(item.path).replace(state.homeDir, '~');
+        return `
+          <div class="h-card ${isActive ? 'active' : ''}" data-hopen="${escapeHtml(item.path)}" data-origin="会话成果">
+            <div class="h-card-top">
+              <div class="h-title">${escapeHtml(item.title || item.name)}</div>
+              <div style="display:flex; gap:2px; flex-shrink:0;">
+                <a class="mini-act" data-dl="1" href="/__agy_files/raw?path=${encodeURIComponent(item.path)}&download=1" download="${escapeHtml(item.name || '')}" title="直接下载" style="text-decoration:none;">⬇</a>
+                <button class="mini-act" data-copy="${escapeHtml(item.path)}" title="复制路径">📋</button>
+              </div>
+            </div>
+            <div class="h-meta">
+              <span class="ext-badge ext-${escapeHtml(item.ext)}">${escapeHtml(item.ext.toUpperCase())}</span>
+              <span class="origin-pill" style="${item.curated ? 'color:var(--accent);border-color:rgba(203,75,22,0.35);' : ''}">${escapeHtml(item.category)}</span>
+              <span>${escapeHtml(fmtSize(item.size))}</span>
+            </div>
+            <div class="h-meta" style="font-family:var(--mono); font-size:10.5px;">${escapeHtml(folder)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- Open & Render Files ----------
+    async function openFile(filePath, origin = '目录打开', pushUrl = true) {
+      try {
+        const fileData = await apiJson(`/__agy_files/api/read?path=${encodeURIComponent(filePath)}`);
+        state.currentFile = fileData;
+        state.fileContentCache.set(fileData.path, fileData);
+        state.verticalStackMode = false;
+
+        if (pushUrl) {
+          const u = new URL(window.location.href);
+          u.searchParams.set('open', fileData.path);
+          if (state.currentRoot) u.searchParams.set('root', state.currentRoot);
+          window.history.pushState({ open: fileData.path }, '', u.toString());
+        }
+
+        // Switch root automatically if file is outside currentRoot
+        if (state.currentRoot && !fileData.path.startsWith(state.currentRoot + '/')) {
+          const matchRoot = state.roots.find((r) => fileData.path.startsWith(r.path + '/'));
+          if (matchRoot) state.currentRoot = matchRoot.path;
+        }
+
+        await expandAncestorsFor(fileData.path);
+        await postHistory({
+          action: 'record',
+          path: fileData.path,
+          title: fileData.title,
+          origin,
+        });
+
+        syncUI();
+        $('reader-scroll').scrollTop = 0;
+      } catch (err) {
+        showToast('打开失败: ' + err.message);
+      }
+    }
+
+    function renderRawCode(content) {
+      const lines = String(content || '').split('\n');
+      return `<div class="raw-wrap">${lines.map((ln, idx) =>
+        `<div class="raw-line"><span class="raw-ln">${idx + 1}</span><span class="raw-txt">${escapeHtml(ln)}</span></div>`
+      ).join('')}</div>`;
+    }
+
+    function renderBreadcrumbs() {
+      if (state.verticalStackMode) {
+        const n = state.history.filter((h) => h.checked !== false).length;
+        $('breadcrumbs').innerHTML = `<span class="crumb current">📚 纵向串读模式（已选 ${n} 篇）</span>`;
+        return;
+      }
+      if (!state.currentFile) {
+        $('breadcrumbs').innerHTML = `<span class="crumb current">${escapeHtml(state.currentRoot.replace(state.homeDir, '~'))}</span>`;
+        return;
+      }
+      const p = state.currentFile.path;
+      const base = state.currentRoot || state.homeDir;
+      const rel = p.startsWith(base + '/') ? p.slice(base.length + 1) : p.replace(state.homeDir, '~');
+      const parts = rel.split('/');
+      let html = `<span class="crumb" data-jump-dir="${escapeHtml(base)}">${escapeHtml(base.split('/').pop() || '~')}</span>`;
+      let acc = base;
+      parts.forEach((seg, idx) => {
+        if (!seg) return;
+        acc = acc === '/' ? '/' + seg : `${acc}/${seg}`;
+        const isLast = idx === parts.length - 1;
+        html += `<span>/</span><span class="crumb ${isLast ? 'current' : ''}" ${isLast ? '' : `data-jump-dir="${escapeHtml(acc)}"`}>${escapeHtml(seg)}</span>`;
+      });
+      $('breadcrumbs').innerHTML = html;
+    }
+
+    async function renderVerticalStack() {
+      const container = $('reader-scroll');
+      const tocPane = $('toc-pane');
+      const tocList = $('toc-list');
+
+      const checked = state.vstackSource === 'session'
+        ? getFilteredSessionOutputs()
+        : [...state.history].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))).filter((h) => h.checked !== false);
+      if (!checked.length) {
+        tocPane.style.display = 'none';
+        container.innerHTML = `<div class="empty-state">请在左侧「已读 (Vertical)」栏勾选至少 1 篇文件，或先在目录中打开几份讲义。</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="vstack-banner"><span>正在并行加载 <strong>${checked.length}</strong> 篇已读文件...</span></div>`;
+
+      const loaded = await Promise.all(
+        checked.map(async (item) => {
+          if (state.fileContentCache.has(item.path)) return state.fileContentCache.get(item.path);
+          try {
+            const d = await apiJson(`/__agy_files/api/read?path=${encodeURIComponent(item.path)}`);
+            state.fileContentCache.set(item.path, d);
+            return d;
+          } catch (err) {
+            return { path: item.path, name: item.path.split('/').pop(), kind: 'error', title: item.title || item.path, error: err.message };
+          }
+        })
+      );
+
+      if (!state.verticalStackMode) return;
+      const stackToc = [];
+      const htmlCards = loaded.map((f, idx) => {
+        const secId = `vstack-${idx}`;
+        const collapsed = state.collapsedInStack.has(f.path);
+        stackToc.push({ text: `${idx + 1}. ${f.title}`, slug: secId });
+        let body = '';
+        if (f.kind === 'md') {
+          body = `<div class="md-body">${renderMarkdownHtml(f.content, f.path).html}</div>`;
+        } else if (f.kind === 'code') {
+          body = renderRawCode(f.content);
+        } else if (f.kind === 'pdf') {
+          body = `<iframe class="pdf-frame" style="height:62vh;" src="/__agy_files/raw?path=${encodeURIComponent(f.path)}"></iframe>`;
+        } else if (f.kind === 'image') {
+          body = `<div style="text-align:center;"><img src="/__agy_files/raw?path=${encodeURIComponent(f.path)}" alt="${escapeHtml(f.name)}" /></div>`;
+        } else {
+          body = `<div style="color:var(--muted); font-size:13px;">${escapeHtml(f.error || '二进制文件暂不支持内联串读')}</div>`;
+        }
+
+        return `
+          <section id="${secId}" class="vstack-item ${collapsed ? 'collapsed' : ''}">
+            <div class="vstack-item-head">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <button class="icon-btn" data-toggle-collapse="${escapeHtml(f.path)}">${collapsed ? '▸ 展开' : '▾ 折叠'}</button>
+                <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(f.title)}</strong>
+                <span style="font-family:var(--mono); font-size:11px; color:var(--muted);">${escapeHtml(f.path.replace(state.homeDir, '~'))}</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button class="icon-btn" data-focus-file="${escapeHtml(f.path)}">单篇精读</button>
+                <button class="icon-btn" data-copy="${escapeHtml(f.path)}">📋</button>
+              </div>
+            </div>
+            <div class="vstack-item-body">${body}</div>
+          </section>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="vstack-banner">
+          <span><strong>⇅ 纵向串读视图</strong>：已将 <strong>${loaded.length}</strong> 篇文件从上到下铺开对照。</span>
+          <button id="btn-exit-vstack" class="icon-btn">退出串读</button>
+        </div>
+        ${htmlCards}
+      `;
+      tocPane.style.display = '';
+      tocList.innerHTML = stackToc.map((t) => `<a class="toc-link" href="#${t.slug}">${escapeHtml(t.text)}</a>`).join('');
+      enhanceRenderedContainer(container);
+    }
+
+    function renderReader() {
+      const container = $('reader-scroll');
+      const tocPane = $('toc-pane');
+      const tocList = $('toc-list');
+      const dlBtn = $('btn-download');
+
+      if (state.verticalStackMode) {
+        dlBtn.style.display = 'none';
+        renderVerticalStack();
+        return;
+      }
+
+      const f = state.currentFile;
+      if (!f) {
+        dlBtn.style.display = 'none';
+        tocPane.style.display = 'none';
+        container.innerHTML = `
+          <div class="empty-state">
+            <h2 style="margin-top:0;">Antigravity 工作区文件浏览器</h2>
+            <p style="color:var(--muted); line-height:1.7;">
+              请从左侧 <strong>📁 目录树</strong> 选择 Markdown 讲义、PDF 书籍或脚本文件，或在顶部搜索框按 <code>/</code> 检索文件名与正文。<br/>
+              切换到 <strong>📚 已读 (Vertical)</strong> 标签可查看所有历史阅读文件，并一键开启 <strong>纵向串读</strong> 连续对照。
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      dlBtn.style.display = '';
+      dlBtn.href = `/__agy_files/raw?path=${encodeURIComponent(f.path)}&download=1`;
+      dlBtn.setAttribute('download', f.name || '');
+
+      if (f.kind === 'pdf') {
+        tocPane.style.display = 'none';
+        container.innerHTML = `
+          <div class="pdf-card">
+            <div class="pdf-bar">
+              <div><strong>📄 ${escapeHtml(f.name)}</strong> · <span style="color:var(--muted);">${escapeHtml(fmtSize(f.size))}</span></div>
+              <div style="display:flex; gap:6px;">
+                <a class="icon-btn" href="/__agy_files/raw?path=${encodeURIComponent(f.path)}" target="_blank" rel="noopener">新标签打开</a>
+                <a class="icon-btn primary" href="/__agy_files/raw?path=${encodeURIComponent(f.path)}&download=1">⬇ 下载</a>
+              </div>
+            </div>
+            <iframe class="pdf-frame" src="/__agy_files/raw?path=${encodeURIComponent(f.path)}"></iframe>
+          </div>
+        `;
+        return;
+      }
+
+      if (f.kind === 'image') {
+        tocPane.style.display = 'none';
+        container.innerHTML = `
+          <div class="doc-container" style="text-align:center;">
+            <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${escapeHtml(f.name)} (${escapeHtml(fmtSize(f.size))})</div>
+            <img src="/__agy_files/raw?path=${encodeURIComponent(f.path)}" style="max-width:100%; border-radius:8px;" />
+          </div>
+        `;
+        return;
+      }
+
+      if (f.kind === 'binary') {
+        tocPane.style.display = 'none';
+        const reason = f.tooLarge && !f.isBinaryExt
+          ? `文本文件较大（${fmtSize(f.size)} > 4 MB 内联预览上限），支持流式直连下载与断点续传。`
+          : `二进制文件（${fmtSize(f.size)}），暂不支持文本内联预览，支持流式直连下载与断点续传。`;
+        const openRawBtn = f.tooLarge && !f.isBinaryExt
+          ? `<a class="icon-btn" href="/__agy_files/raw?path=${encodeURIComponent(f.path)}" target="_blank" rel="noopener">新标签原始查看</a>`
+          : '';
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3 style="margin-top:0;">${f.tooLarge && !f.isBinaryExt ? '大文件：' : '可下载文件：'}${escapeHtml(f.name)}</h3>
+            <p style="color:var(--muted);">${escapeHtml(reason)}</p>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <a class="icon-btn primary" href="/__agy_files/raw?path=${encodeURIComponent(f.path)}&download=1" download="${escapeHtml(f.name)}">⬇ 下载文件 (${escapeHtml(fmtSize(f.size))})</a>
+              ${openRawBtn}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.rawMode || f.kind === 'code') {
+        tocPane.style.display = 'none';
+        container.innerHTML = `<div class="doc-container" style="padding:14px;">${renderRawCode(f.content)}</div>`;
+        return;
+      }
+
+      const { html, toc } = renderMarkdownHtml(f.content, f.path);
+      container.innerHTML = `<article class="doc-container md-body">${html}</article>`;
+      enhanceRenderedContainer(container);
+
+      if (toc.length > 0) {
+        tocPane.style.display = '';
+        tocList.innerHTML = toc.map((t) =>
+          `<a class="toc-link lvl-${t.lvl}" href="#${t.slug}">${escapeHtml(t.text)}</a>`
+        ).join('');
+      } else {
+        tocPane.style.display = 'none';
+      }
+    }
+
+    function renderRootPills() {
+      $('root-pills').innerHTML = state.roots.map((r) => `
+        <button class="root-pill ${r.path === state.currentRoot ? 'active' : ''}" data-root="${escapeHtml(r.path)}">${escapeHtml(r.label)}</button>
+      `).join('');
+    }
+
+    function syncUI() {
+      $('tab-tree').classList.toggle('active', state.activeTab === 'tree');
+      $('tab-sessions').classList.toggle('active', state.activeTab === 'sessions');
+      $('tab-history').classList.toggle('active', state.activeTab === 'history');
+      $('controls-tree').style.display = state.activeTab === 'tree' ? '' : 'none';
+      $('controls-sessions').style.display = state.activeTab === 'sessions' ? '' : 'none';
+      $('controls-history').style.display = state.activeTab === 'history' ? '' : 'none';
+      $('btn-raw').classList.toggle('active', state.rawMode);
+      $('btn-vstack').classList.toggle('active', state.verticalStackMode);
+      $('vstack-state').textContent = (state.verticalStackMode && state.vstackSource === 'history') ? 'ON' : 'OFF';
+      $('history-count').textContent = state.history.length;
+      $('session-out-count').textContent = (state.activeSessionDetail?.outputs || []).length;
+
+      renderRootPills();
+      if (state.activeTab === 'sessions') renderSessionSelect();
+
+      if (state.activeTab === 'tree') {
+        $('sidebar-body').innerHTML = state.currentRoot ? renderTreeBranch(state.currentRoot, 0) : '';
+      } else if (state.activeTab === 'sessions') {
+        $('sidebar-body').innerHTML = renderSessionOutputsList();
+      } else {
+        $('sidebar-body').innerHTML = renderHistoryList();
+      }
+
+      renderBreadcrumbs();
+      renderReader();
+    }
+
+    // ---------- Search ----------
+    let searchTimer = null;
+    async function runSearch(query) {
+      const dd = $('search-dropdown');
+      const q = query.trim();
+      if (!q) { dd.classList.remove('open'); return; }
+      dd.innerHTML = `<div style="padding:12px; text-align:center; color:var(--muted); font-size:12px;">搜索中...</div>`;
+      dd.classList.add('open');
+
+      try {
+        const params = new URLSearchParams({
+          root: state.currentRoot,
+          q,
+          showHidden: state.hideWork ? '0' : '1',
+        });
+        const data = await apiJson(`/__agy_files/api/search?${params.toString()}`);
+        const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+        const hi = (s) => escapeHtml(s).replace(re, '<mark>$1</mark>');
+
+        let html = '';
+        if (data.nameHits.length) {
+          html += `<div class="search-group-title">匹配文件 (${data.nameHits.length})</div>`;
+          html += data.nameHits.map((h) => `
+            <div class="search-item" data-sopen="${escapeHtml(h.path)}">
+              <div class="search-item-title"><span>${hi(h.name)}</span><span class="ext-badge ext-${escapeHtml(h.ext)}">${escapeHtml(h.ext.toUpperCase())}</span></div>
+              <div class="search-item-sub">${hi(h.rel)}</div>
+            </div>
+          `).join('');
+        }
+        if (data.contentHits.length) {
+          html += `<div class="search-group-title">正文命中 (${data.contentHits.length})</div>`;
+          html += data.contentHits.map((h) => `
+            <div class="search-item" data-sopen="${escapeHtml(h.path)}">
+              <div class="search-item-title"><span>${escapeHtml(h.name)}</span><span style="font-family:var(--mono); font-size:11px; color:var(--muted)">L${h.line}</span></div>
+              <div class="search-item-sub">${escapeHtml(h.rel)}</div>
+              <div class="search-snippet">${hi(h.snippet)}</div>
+            </div>
+          `).join('');
+        }
+        if (!html) {
+          html = `<div style="padding:14px; text-align:center; color:var(--muted); font-size:12.5px;">未找到 “${escapeHtml(q)}”</div>`;
+        }
+        dd.innerHTML = html;
+      } catch (err) {
+        dd.innerHTML = `<div style="padding:12px; color:#c62828; font-size:12px;">搜索失败: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    // ---------- Event Listeners ----------
+    $('btn-sidebar').onclick = () => $('shell').classList.toggle('sidebar-collapsed');
+    $('tab-tree').onclick = () => { state.activeTab = 'tree'; syncUI(); };
+    $('tab-sessions').onclick = async () => {
+      state.activeTab = 'sessions';
+      if (!state.sessions.length) await loadSessions().catch(() => {});
+      syncUI();
+    };
+    $('tab-history').onclick = () => { state.activeTab = 'history'; syncUI(); };
+    $('session-select').onchange = async (e) => {
+      await loadSessionDetail(e.target.value).catch((err) => showToast(err.message));
+      syncUI();
+    };
+    $('chk-curated-only').onchange = (e) => { state.curatedOnly = e.target.checked; syncUI(); };
+    $('btn-refresh-sessions').onclick = async () => {
+      await loadSessions(state.activeSessionId).catch(() => {});
+      syncUI();
+      showToast('会话成果已刷新');
+    };
+    $('session-vstack-pill').onclick = () => {
+      state.vstackSource = 'session';
+      state.verticalStackMode = true;
+      syncUI();
+    };
+    $('session-folders').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-open-folder]');
+      if (!btn) return;
+      const fp = btn.dataset.openFolder;
+      const matched = state.roots.find((r) => fp === r.path || fp.startsWith(r.path + '/'));
+      if (matched) state.currentRoot = matched.path;
+      state.activeTab = 'tree';
+      await expandAncestorsFor(fp + '/_');
+      state.expandedDirs.add(fp);
+      await loadDir(fp).catch(() => {});
+      syncUI();
+    });
+    $('tree-filter').oninput = (e) => { state.treeFilter = e.target.value; syncUI(); };
+    $('chk-hide-work').onchange = async (e) => {
+      state.hideWork = e.target.checked;
+      state.dirCache.clear();
+      await Promise.all([...state.expandedDirs].map((d) => loadDir(d, true).catch(() => {})));
+      syncUI();
+    };
+    $('btn-refresh-tree').onclick = async () => {
+      state.dirCache.clear();
+      await Promise.all([...state.expandedDirs].map((d) => loadDir(d, true).catch(() => {})));
+      syncUI();
+      showToast('目录已刷新');
+    };
+    $('btn-raw').onclick = () => { state.rawMode = !state.rawMode; state.verticalStackMode = false; syncUI(); };
+
+    const toggleVStack = () => {
+      state.vstackSource = state.activeTab === 'sessions' ? 'session' : 'history';
+      state.verticalStackMode = !state.verticalStackMode;
+      if (state.verticalStackMode && state.activeTab === 'tree') state.activeTab = 'history';
+      syncUI();
+    };
+    $('btn-vstack').onclick = toggleVStack;
+    $('vstack-pill').onclick = toggleVStack;
+
+    $('btn-copy-path').onclick = async () => {
+      const p = state.currentFile?.path || state.currentRoot;
+      try { await navigator.clipboard.writeText(p); } catch {}
+      showToast('已复制: ' + p);
+    };
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      $('btn-theme').textContent = theme === 'dark' ? '🌙' : '☀';
+      try { localStorage.setItem('agy_files_theme', theme); } catch {}
+    }
+    $('btn-theme').onclick = () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+      if (state.currentFile?.kind === 'md' || state.verticalStackMode) renderReader();
+    };
+
+    $('btn-back-chat').onclick = () => {
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'agy-files-close' }, window.location.origin);
+      } else {
+        window.open('/?useWebSocket=true', 'agy_main_chat');
+      }
+    };
+
+    $('btn-clear-hist').onclick = async () => {
+      await postHistory({ action: 'clear' });
+      syncUI();
+      showToast('已清空未置顶记录');
+    };
+
+    $('root-pills').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-root]');
+      if (!btn) return;
+      state.currentRoot = btn.dataset.root;
+      state.expandedDirs.add(state.currentRoot);
+      await loadDir(state.currentRoot, true);
+      syncUI();
+    });
+
+    $('sidebar-body').addEventListener('click', async (e) => {
+      const dlEl = e.target.closest('[data-dl]');
+      if (dlEl) {
+        e.stopPropagation();
+        return;
+      }
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        e.stopPropagation();
+        try { await navigator.clipboard.writeText(copyBtn.dataset.copy); } catch {}
+        showToast('已复制: ' + copyBtn.dataset.copy);
+        return;
+      }
+      const dirEl = e.target.closest('[data-dir]');
+      if (dirEl) {
+        const d = dirEl.dataset.dir;
+        if (state.expandedDirs.has(d)) {
+          state.expandedDirs.delete(d);
+        } else {
+          state.expandedDirs.add(d);
+          if (!state.dirCache.has(d)) {
+            syncUI();
+            await loadDir(d).catch((err) => showToast(err.message));
+          }
+        }
+        syncUI();
+        return;
+      }
+      const fileEl = e.target.closest('[data-file]');
+      if (fileEl) {
+        await openFile(fileEl.dataset.file, '目录打开');
+        return;
+      }
+      const chk = e.target.closest('[data-hchk]');
+      if (chk) {
+        e.stopPropagation();
+        await postHistory({ action: 'patch', path: chk.dataset.hchk, checked: chk.checked });
+        if (state.verticalStackMode) syncUI();
+        return;
+      }
+      const pin = e.target.closest('[data-hpin]');
+      if (pin) {
+        e.stopPropagation();
+        const item = state.history.find((x) => x.path === pin.dataset.hpin);
+        await postHistory({ action: 'patch', path: pin.dataset.hpin, pinned: !item?.pinned });
+        syncUI();
+        return;
+      }
+      const del = e.target.closest('[data-hdel]');
+      if (del) {
+        e.stopPropagation();
+        await postHistory({ action: 'remove', path: del.dataset.hdel });
+        syncUI();
+        return;
+      }
+      const hcard = e.target.closest('[data-hopen]');
+      if (hcard) {
+        await openFile(hcard.dataset.hopen, hcard.dataset.origin || '历史回看');
+      }
+    });
+
+    $('reader-scroll').addEventListener('click', async (e) => {
+      const jump = e.target.closest('[data-jump]');
+      if (jump) {
+        e.preventDefault();
+        await openFile(jump.dataset.jump, '文内跳转');
+        return;
+      }
+      const copyBtn = e.target.closest('.code-copy-btn');
+      if (copyBtn) {
+        const codeEl = copyBtn.parentElement?.querySelector('code');
+        if (codeEl) {
+          try { await navigator.clipboard.writeText(codeEl.textContent); } catch {}
+          showToast('已复制代码块');
+        }
+        return;
+      }
+      const colBtn = e.target.closest('[data-toggle-collapse]');
+      if (colBtn) {
+        const p = colBtn.dataset.toggleCollapse;
+        if (state.collapsedInStack.has(p)) state.collapsedInStack.delete(p);
+        else state.collapsedInStack.add(p);
+        syncUI();
+        return;
+      }
+      const focusBtn = e.target.closest('[data-focus-file]');
+      if (focusBtn) {
+        await openFile(focusBtn.dataset.focusFile, '串读聚焦');
+        return;
+      }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) {
+        try { await navigator.clipboard.writeText(cp.dataset.copy); } catch {}
+        showToast('已复制: ' + cp.dataset.copy);
+        return;
+      }
+      if (e.target.id === 'btn-exit-vstack') {
+        state.verticalStackMode = false;
+        syncUI();
+      }
+    });
+
+    $('breadcrumbs').addEventListener('click', async (e) => {
+      const dirEl = e.target.closest('[data-jump-dir]');
+      if (!dirEl) return;
+      state.activeTab = 'tree';
+      await expandAncestorsFor(dirEl.dataset.jumpDir + '/_');
+      state.expandedDirs.add(dirEl.dataset.jumpDir);
+      await loadDir(dirEl.dataset.jumpDir).catch(() => {});
+      syncUI();
+    });
+
+    $('search-input').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => runSearch(e.target.value), 220);
+    });
+    $('search-input').addEventListener('focus', (e) => {
+      if (e.target.value.trim()) runSearch(e.target.value);
+    });
+    $('search-dropdown').addEventListener('click', async (e) => {
+      const it = e.target.closest('[data-sopen]');
+      if (it) {
+        $('search-dropdown').classList.remove('open');
+        await openFile(it.dataset.sopen, '搜索命中');
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) $('search-dropdown').classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== $('search-input') && document.activeElement !== $('tree-filter')) {
+        e.preventDefault();
+        $('search-input').focus();
+      } else if (e.key === 'Escape') {
+        $('search-dropdown').classList.remove('open');
+        if (window.self !== window.top) {
+          window.parent.postMessage({ type: 'agy-files-close' }, window.location.origin);
+        }
+      }
+    });
+
+    // Resize sidebar
+    let resizing = false;
+    $('resizer').addEventListener('mousedown', () => { resizing = true; document.body.style.userSelect = 'none'; });
+    document.addEventListener('mousemove', (e) => {
+      if (!resizing) return;
+      const w = Math.min(480, Math.max(230, e.clientX));
+      document.documentElement.style.setProperty('--sidebar-w', w + 'px');
+    });
+    document.addEventListener('mouseup', () => { resizing = false; document.body.style.userSelect = ''; });
+
+    window.addEventListener('popstate', () => {
+      const u = new URL(window.location.href);
+      const openParam = u.searchParams.get('open');
+      if (openParam) openFile(openParam, '浏览器导航', false);
+    });
+
+    // Listen to parent web_shim messages (when embedded as drawer or synced from chat)
+    window.addEventListener('message', (ev) => {
+      if (ev.origin !== window.location.origin || !ev.data) return;
+      if (ev.data.type === 'agy-files-open' && ev.data.path) {
+        openFile(ev.data.path, ev.data.origin || '来自对话');
+      } else if (ev.data.type === 'agy-files-refresh-history') {
+        loadHistory().then(syncUI).catch(() => {});
+      } else if (ev.data.type === 'agy-files-session' && ev.data.cid) {
+        state.activeTab = 'sessions';
+        state.verticalStackMode = false;
+        loadSessions(ev.data.cid).then(syncUI).catch(() => {});
+      }
+    });
+
+    // Bootstrap
+    (async function init() {
+      try {
+        const savedTheme = localStorage.getItem('agy_files_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+      } catch {}
+
+      const params = new URLSearchParams(window.location.search);
+      const rootsData = await apiJson('/__agy_files/api/roots');
+      state.homeDir = rootsData.homeDir;
+      state.roots = rootsData.roots || [];
+
+      const reqRoot = params.get('root');
+      const reqOpen = params.get('open');
+      const reqTab = params.get('tab');
+      const reqCid = params.get('cid');
+
+      state.currentRoot = (reqRoot && state.roots.find((r) => r.path === reqRoot)?.path) || rootsData.defaultRoot;
+      if (reqOpen && !reqOpen.startsWith(state.currentRoot + '/')) {
+        const matched = state.roots.find((r) => reqOpen.startsWith(r.path + '/'));
+        if (matched) state.currentRoot = matched.path;
+      }
+
+      state.expandedDirs.add(state.currentRoot);
+      await Promise.all([
+        loadDir(state.currentRoot),
+        loadHistory(),
+        loadSessions(reqCid || '').catch(() => {}),
+      ]);
+
+      if (reqTab === 'history') state.activeTab = 'history';
+      else if (reqTab === 'sessions' || reqCid) state.activeTab = 'sessions';
+
+      if (reqOpen) {
+        await openFile(reqOpen, params.get('origin') || '外部跳转', false);
+      } else {
+        syncUI();
+      }
+    })();
+  </script>
+</body>
+</html>
